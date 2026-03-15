@@ -30,7 +30,6 @@ public class AccountController : Controller
         if (ModelState.IsValid)
         {
             User user = new User { Email = model.Email, UserName = model.Email, Year = model.Year };
-            // добавляем пользователя
             var result = await _userManager.CreateAsync(user, model.Password);
             if (result.Succeeded)
             {
@@ -45,10 +44,8 @@ public class AccountController : Controller
                     return RedirectToAction(nameof(Error));
                 }
 
-
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction(nameof(SuccessRegistration));
             }
-
 
             else
             {
@@ -60,11 +57,9 @@ public class AccountController : Controller
         }
         return View(model);
     }
-
     [HttpGet]
 
     public async Task<IActionResult> Login(string returnUrl = null)
-
     {
 
         LoginViewModel model = new LoginViewModel
@@ -103,6 +98,7 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel model)
     {
+
         if (ModelState.IsValid)
         {
             var result =
@@ -132,6 +128,7 @@ public class AccountController : Controller
                 ModelState.AddModelError("", "Неправильный логин и (или) пароль");
             }
         }
+
         return View(model);
     }
     public async Task<IActionResult>
@@ -182,7 +179,7 @@ public class AccountController : Controller
 
             if (email != null)
             {
-                // Create a new user without password if we do not have a user already
+
                 var user = await _userManager.FindByEmailAsync(email);
 
                 if (user == null)
@@ -194,9 +191,11 @@ public class AccountController : Controller
                     };
 
                     await _userManager.CreateAsync(user);
+
+                    await _userManager.AddToRoleAsync(user, "RegisteredUser");
                 }
 
-                // Add a login (i.e insert a row for the user in AspNetUserLogins table)
+
                 await _userManager.AddLoginAsync(user, info);
                 await _signInManager.SignInAsync(user, isPersistent: false);
 

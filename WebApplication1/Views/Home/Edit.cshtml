@@ -1,0 +1,51 @@
+@model WebApplication1.ViewModels.CreateRecipeViewModel
+
+@{
+    ViewData["Title"] = "Редактировать рецепт";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Редактировать рецепт</h3>
+                </div>
+                <div class="card-body">
+                    <form asp-controller="Home" asp-action="Edit" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Name" class="form-label">Название рецепта</label>
+                            <input asp-for="Name" class="form-control" />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label">Описание рецепта</label>
+                            <textarea asp-for="Description" class="form-control" rows="8"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="RecipeVisibilityId" class="form-label">Видимость</label>
+                            <select asp-for="RecipeVisibilityId" class="form-select" asp-items="ViewBag.Visibilities">
+                                <option value="">Выберите видимость</option>
+                            </select>
+                            <span asp-validation-for="RecipeVisibilityId" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Отмена</a>
+                            <button type="submit" class="btn btn-primary">Сохранить</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -6,8 +6,6 @@ using Microsoft.EntityFrameworkCore;
 using WebApplication1.Data;
 using WebApplication1.Helpers;
 using WebApplication1.Models;
-using WebApplication1.Authorization;
-
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,18 +37,8 @@ builder.Services.AddSingleton(emailConfig);
 
 //});
 
-var clientId = builder.Configuration["Authentication:Google:ClientId"];
-if (string.IsNullOrEmpty(clientId))
+builder.Services.AddAuthorization(options =>
 {
-    throw new Exception("ClientId не найден в конфигурации!");
-}
-var clientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
-if (string.IsNullOrEmpty(clientId))
-{
-    throw new Exception("ClientId не найден в конфигурации!");
-}
-
-    // политики для работы с рецептами
     options.AddPolicy(RecipeOperations.View, policyBuilder =>
         policyBuilder.AddRequirements(new ViewRecipeRequirement()));
 
@@ -62,6 +50,18 @@ if (string.IsNullOrEmpty(clientId))
 
     options.AddPolicy(RecipeOperations.Hide, policyBuilder =>
         policyBuilder.AddRequirements(new HideRecipeRequirement()));
+});
+
+var clientId = builder.Configuration["Authentication:Google:ClientId"];
+if (string.IsNullOrEmpty(clientId))
+{
+    throw new Exception("ClientId не найден в конфигурации!");
+}
+var clientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+if (string.IsNullOrEmpty(clientSecret))
+{
+    throw new Exception("ClientSecret не найден в конфигурации!");
+}
 
 builder.Services.AddAuthentication()
                 .AddGoogle(options =>
@@ -152,7 +152,7 @@ using (var scope = app.Services.CreateScope())
         var applicationContext = services.GetRequiredService<ApplicationContext>();
 
 
-        applicationContext.Database.EnsureDeleted();
+        //applicationContext.Database.EnsureDeleted();
 
         applicationContext.Database.EnsureCreated();
 

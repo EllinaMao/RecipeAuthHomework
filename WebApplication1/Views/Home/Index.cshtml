@@ -1,23 +1,107 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
-@if (User.Identity.IsAuthenticated)
-{
-	<p>@User.Identity.Name</p>
- 
-	<form method="post" asp-controller="Account" asp-action="Logout">
-		<input type="submit" value="Выход" />
-	</form>
-	<a asp-controller="Users" asp-action="Index">Пользователи</a>
-	<a asp-controller="Roles" asp-action="Index">Роли</a>
-}
-else
-{
-	<a asp-controller="Account" asp-action="Login">Вход</a>
-	<a asp-controller="Account" asp-action="Register">Регистрация</a>
+﻿@model IEnumerable<WebApplication1.Models.Recipe>
+
+@{
+	ViewData["Title"] = "Home Page";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container mt-4">
+	@if (User.Identity.IsAuthenticated)
+	{
+		<div class="user-info mb-3">
+			<p>Добро пожаловать, <strong>@User.Identity.Name</strong></p>
+			<div class="btn-group" role="group">
+				<a asp-controller="Profile" asp-action="Profile" class="btn btn-info">Мой профиль</a>
+				<a asp-controller="Profile" asp-action="SearchUsers" class="btn btn-secondary">Поиск пользователей</a>
+				@if (User.IsInRole("Admin"))
+				{
+					<a asp-controller="Users" asp-action="Index" class="btn btn-primary">Пользователи</a>
+					<a asp-controller="Roles" asp-action="Index" class="btn btn-primary">Роли</a>
+				}
+				<form method="post" asp-controller="Account" asp-action="Logout" style="display:inline;">
+					<button type="submit" class="btn btn-danger">Выход</button>
+				</form>
+			</div>
+		</div>
+	}
+	else
+	{
+		<div class="btn-group mb-3" role="group">
+			<a asp-controller="Account" asp-action="Login" class="btn btn-primary">Вход</a>
+			<a asp-controller="Account" asp-action="Register" class="btn btn-success">Регистрация</a>
+		</div>
+	}
+
+	<div class="d-flex justify-content-between align-items-center mb-4">
+		<h1 class="display-4">Рецепты</h1>
+		@if (User.Identity.IsAuthenticated)
+		{
+			<a asp-controller="Home" asp-action="Create" class="btn btn-success btn-lg">
+				<i class="bi bi-plus-circle"></i> Создать рецепт
+			</a>
+		}
+	</div>
+
+	@if (Model != null && Model.Any())
+	{
+		<div class="row">
+			@foreach (var recipe in Model)
+			{
+				<div class="col-md-6 col-lg-4 mb-4">
+					<div class="card h-100">
+						<div class="card-body">
+							<h5 class="card-title">@recipe.Name</h5>
+							<p class="card-text">@recipe.Description</p>
+							<p class="text-muted">
+								<small>
+									Автор: @recipe.User?.Email<br/>
+									Видимость: 
+									@if (recipe.RecipeVisibility?.Name == "Public")
+									{
+										<span class="badge bg-success">Публичный</span>
+									}
+									else if (recipe.RecipeVisibility?.Name == "Private")
+									{
+										<span class="badge bg-danger">Приватный</span>
+									}
+									else if (recipe.RecipeVisibility?.Name == "FriendsOnly")
+									{
+										<span class="badge bg-info">Для друзей</span>
+									}
+								</small>
+							</p>
+						</div>
+						<div class="card-footer">
+							<a asp-controller="Home" asp-action="GetRecipe" asp-route-id="@recipe.Id" class="btn btn-sm btn-primary">Подробнее</a>
+							@if (User.Identity.IsAuthenticated && 
+								(recipe.User?.Email == User.Identity.Name || User.IsInRole("Admin") || User.IsInRole("Moderator")))
+							{
+								<a asp-controller="Home" asp-action="Edit" asp-route-id="@recipe.Id" class="btn btn-sm btn-warning">Редактировать</a>
+								@if (recipe.User?.Email == User.Identity.Name || User.IsInRole("Admin"))
+								{
+									<form asp-controller="Home" asp-action="Delete" asp-route-id="@recipe.Id" method="post" style="display:inline;" 
+										  onsubmit="return confirm('Вы уверены, что хотите удалить этот рецепт?');">
+										<button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+									</form>
+								}
+							}
+						</div>
+					</div>
+				</div>
+			}
+		</div>
+	}
+	else
+	{
+		<div class="alert alert-info" role="alert">
+			<p>Рецептов пока нет или у вас нет доступа к ним.</p>
+			@if (User.Identity.IsAuthenticated)
+			{
+				<p>Создайте свой первый рецепт!</p>
+			}
+			else
+			{
+				<p>Войдите в систему, чтобы увидеть доступные рецепты.</p>
+			}
+		</div>
+	}
 </div>

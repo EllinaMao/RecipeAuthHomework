@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authentication;
+﻿   using Microsoft.AspNetCore.Authentication;
 using System.ComponentModel.DataAnnotations;
 
 public class LoginViewModel
@@ -17,5 +17,5 @@ public class LoginViewModel
 
     public string? ReturnUrl { get; set; }
 
-    public IList<AuthenticationScheme> ExternalLogins { get; set; }
+    public IList<AuthenticationScheme> ExternalLogins { get; set; } = new List<AuthenticationScheme>();
 }

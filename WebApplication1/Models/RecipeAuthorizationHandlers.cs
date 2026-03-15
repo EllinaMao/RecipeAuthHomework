@@ -71,8 +71,17 @@ namespace WebApplication1.Models
                     return;
                 }
 
-                // Здесь нужно проверить, является ли currentUser другом владельца рецепта
-         
+                // Проверяем, являются ли пользователи друзьями
+                var areFriends = await _context.Friendships
+                    .AnyAsync(f => 
+                        ((f.UserId == currentUser.Id && f.FriendId == recipe.UserId) ||
+                         (f.UserId == recipe.UserId && f.FriendId == currentUser.Id)) &&
+                        f.Status == FriendshipStatus.Accepted);
+
+                if (areFriends)
+                {
+                    context.Succeed(requirement);
+                }
             }
         }
     }

@@ -8,15 +8,21 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Pages\**" />
+    <Compile Remove="Repositories\**" />
+    <Content Remove="Pages\**" />
+    <Content Remove="Repositories\**" />
+    <EmbeddedResource Remove="Pages\**" />
+    <EmbeddedResource Remove="Repositories\**" />
+    <None Remove="Pages\**" />
+    <None Remove="Repositories\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="MailKit" Version="4.15.1" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="10.0.3" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Pages\Recipes\" />
-    <Folder Include="Repositories\" />
   </ItemGroup>
 
 </Project>

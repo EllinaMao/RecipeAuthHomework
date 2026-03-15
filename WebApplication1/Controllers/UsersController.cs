@@ -6,7 +6,7 @@ using WebApplication1.ViewModels;
 
 namespace WebApplication1.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class UsersController : Controller
     {
         private UserManager<User> _userManager;
@@ -29,6 +29,7 @@ namespace WebApplication1.Controllers
                 var result = await _userManager.CreateAsync(user, model.Password);
                 if (result.Succeeded)
                 {
+                    await _userManager.AddToRoleAsync(user, "RegisteredUser");
                     return RedirectToAction("Index");
                 }
                 else
@@ -92,6 +93,32 @@ namespace WebApplication1.Controllers
             }
             return RedirectToAction("Index");
         }
+
+        [HttpPost]
+        public async Task<IActionResult> LockUser(string id)
+        {
+            User user = await _userManager.FindByIdAsync(id);
+            if (user != null)
+            {
+                // Блокируем пользователя на 100 лет (фактически навсегда)
+                await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.Now.AddYears(100));
+                await _userManager.SetLockoutEnabledAsync(user, true);
+            }
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UnlockUser(string id)
+        {
+            User user = await _userManager.FindByIdAsync(id);
+            if (user != null)
+            {
+                await _userManager.SetLockoutEndDateAsync(user, null);
+                await _userManager.ResetAccessFailedCountAsync(user);
+            }
+            return RedirectToAction("Index");
+        }
+
         public async Task<IActionResult> ChangePassword(string id)
         {
             User user = await _userManager.FindByIdAsync(id);

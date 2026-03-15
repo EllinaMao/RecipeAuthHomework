@@ -91,7 +91,7 @@ public class RolesController : Controller
             await _userManager.AddToRolesAsync(user, addedRoles);
             await _userManager.RemoveFromRolesAsync(user, removedRoles);
 
-            return RedirectToAction("Users", "Index");
+            return RedirectToAction("Index", "Users");
         }
         return NotFound();
     }

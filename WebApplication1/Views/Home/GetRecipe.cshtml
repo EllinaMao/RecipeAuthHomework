@@ -1,0 +1,57 @@
+@model WebApplication1.Models.Recipe
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Главная</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+        </ol>
+    </nav>
+
+    <div class="card">
+        <div class="card-header">
+            <h2>@Model.Name</h2>
+        </div>
+        <div class="card-body">
+            <p class="card-text"><strong>Описание:</strong></p>
+            <p>@Model.Description</p>
+
+            <hr/>
+
+            <p class="text-muted">
+                <small>
+                    <strong>Автор:</strong> @Model.User?.Email<br/>
+                    <strong>Видимость:</strong> 
+                    @if (Model.RecipeVisibility?.Name == "Public")
+                    {
+                        <span class="badge bg-success">Публичный</span>
+                    }
+                    else if (Model.RecipeVisibility?.Name == "Private")
+                    {
+                        <span class="badge bg-danger">Приватный</span>
+                    }
+                    else if (Model.RecipeVisibility?.Name == "FriendsOnly")
+                    {
+                        <span class="badge bg-info">Для друзей</span>
+                    }
+                </small>
+            </p>
+        </div>
+        <div class="card-footer">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+            @if (User.Identity.IsAuthenticated && 
+                (Model.User?.Email == User.Identity.Name || User.IsInRole("Admin") || User.IsInRole("Moderator")))
+            {
+                <a href="#" class="btn btn-warning">Редактировать</a>
+                @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
+                {
+                    <a href="#" class="btn btn-danger">Скрыть</a>
+                }
+            }
+        </div>
+    </div>
+</div>

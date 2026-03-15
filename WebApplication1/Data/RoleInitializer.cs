@@ -26,13 +26,13 @@ namespace WebApplication1.Data
             }
             if (await userManager.FindByNameAsync(adminEmail) == null)
             {
-                User admin = new User { Email = adminEmail, UserName = adminEmail };
-                User user = new User { Email = userEmail, UserName = userEmail };
+                User admin = new User { Email = adminEmail, UserName = adminEmail, EmailConfirmed = true };
+                User user = new User { Email = userEmail, UserName = userEmail, EmailConfirmed = true };
                 IdentityResult result = await userManager.CreateAsync(admin, adminPassword);
 
                 if (result.Succeeded)
                 {
-                    await userManager.AddToRoleAsync(admin, "admin");
+                    await userManager.AddToRoleAsync(admin, "Admin");
                 }
                 IdentityResult result2 = await userManager.CreateAsync(user, userPassword);
                 if (result2.Succeeded)
